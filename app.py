@@ -1,4 +1,4 @@
-                              import streamlit as st
+import streamlit as st
 import pandas as pd
 import numpy as np
 import pickle, re, ipaddress, gzip, zlib, bz2, lzma, joblib, html
