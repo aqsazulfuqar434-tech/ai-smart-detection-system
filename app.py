@@ -1,16 +1,16 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
 import pickle
-import gzip
-import bz2
-import lzma
-import zlib
-import io
-import joblib
 import re
 import ipaddress
-import zipfile
+import gzip
+import zlib
+import bz2
+import lzma
+import joblib
+
 from pathlib import Path
 from urllib.parse import urlparse
 from PIL import Image
@@ -30,7 +30,7 @@ st.set_page_config(
 
 
 # --------------------------------------------------
-# CUSTOM CSS - AURA-AI DESIGN
+# AURA-AI CUSTOM CSS
 # --------------------------------------------------
 
 st.markdown("""
@@ -39,9 +39,8 @@ st.markdown("""
 /* Main background */
 .stApp {
     background:
-        radial-gradient(circle at top left, #29205b 0%, transparent 38%),
-        radial-gradient(circle at bottom right, #064b68 0%, transparent 40%),
-        linear-gradient(135deg, #090d22, #111a38 55%, #071c31);
+        radial-gradient(circle at top left, #242052 0%, transparent 35%),
+        linear-gradient(120deg, #090e25 0%, #111a38 50%, #063b50 100%);
     color: #ffffff;
 }
 
@@ -49,102 +48,67 @@ st.markdown("""
 .block-container {
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 1200px;
+    max-width: 1250px;
 }
 
-/* General text */
+/* General headings */
+h1, h2, h3, h4 {
+    color: #f5f5ff !important;
+    font-weight: 750 !important;
+}
+
+/* Normal text */
 .stApp p,
 .stApp label,
-.stApp li,
-.stApp span {
-    color: #f3f5ff;
+.stApp li {
+    color: #f1f3ff;
 }
 
 /* Sidebar */
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #171936, #102b45);
-    border-right: 1px solid rgba(125, 190, 255, 0.35);
+section[data-testid="stSidebar"] {
+    background: linear-gradient(
+        180deg,
+        #151b39 0%,
+        #102b45 100%
+    );
+    border-right: 1px solid #6875a8;
 }
 
-[data-testid="stSidebar"] h1,
-[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label {
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label {
     color: #ffffff !important;
 }
 
-/* Input fields - BLACK TEXT */
-.stTextInput input,
-.stTextArea textarea {
-    background: #ffffff !important;
-    color: #111827 !important;
-    border: 2px solid #9b8cff !important;
-    border-radius: 10px !important;
-    font-weight: 500 !important;
+/* Sidebar information card */
+.sidebar-card {
+    background: linear-gradient(135deg, #e6e1ff, #c9f3f3);
+    color: #111a35 !important;
+    padding: 22px;
+    border-radius: 18px;
+    line-height: 1.8;
+    margin-top: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
 }
 
-.stTextInput input::placeholder,
-.stTextArea textarea::placeholder {
-    color: #555b6e !important;
-}
-
-/* Dropdown */
-[data-baseweb="select"] > div {
-    background: #ffffff !important;
-    border: 2px solid #9b8cff !important;
-    border-radius: 10px !important;
-}
-
-[data-baseweb="select"] * {
-    color: #111827 !important;
-}
-
-/* Dropdown menu */
-[data-baseweb="popover"],
-[data-baseweb="menu"] {
-    background: #ffffff !important;
-}
-
-[data-baseweb="menu"] * {
-    color: #111827 !important;
-}
-
-/* File uploader */
-[data-testid="stFileUploader"] section {
-    background: #ffffff !important;
-    border: 2px dashed #8b7cff !important;
-    border-radius: 14px !important;
-}
-
-[data-testid="stFileUploader"] section * {
-    color: #172033 !important;
-}
-
-/* Buttons */
-.stButton > button {
-    background: linear-gradient(90deg, #7565ff, #00b9d6) !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 12px !important;
-    padding: 0.65rem 1.4rem !important;
-    font-weight: 700 !important;
-    transition: 0.25s ease;
-}
-
-.stButton > button:hover {
-    background: linear-gradient(90deg, #00b9d6, #7565ff) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(0, 190, 220, 0.3);
+.sidebar-card * {
+    color: #111a35 !important;
 }
 
 /* AURA heading */
 .aura-title {
     text-align: center;
-    font-size: 55px;
+    font-size: 65px;
     font-weight: 900;
     letter-spacing: 5px;
-    background: linear-gradient(90deg, #72c9ff, #b18aff, #f08bdc);
+    background: linear-gradient(
+        90deg,
+        #73b9ff,
+        #b28aff,
+        #e58bdb
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 0;
@@ -152,78 +116,180 @@ st.markdown("""
 
 .aura-subtitle {
     text-align: center;
-    color: #dce8ff !important;
-    font-size: 18px;
-    margin-top: 5px;
+    color: #e4eaff !important;
+    font-size: 19px;
+    margin-top: 8px;
 }
 
-.aura-fullform {
+.aura-full-form {
     text-align: center;
-    color: #c5caff !important;
-    font-size: 13px;
-    letter-spacing: 1px;
-    margin-top: 5px;
+    color: #c9d6ff !important;
+    font-size: 14px;
+    letter-spacing: 1.3px;
+    margin-bottom: 30px;
 }
 
-/* Welcome card */
+/* Welcome panel */
 .welcome-card {
     background: linear-gradient(
-        110deg,
-        rgba(94, 55, 173, 0.45),
-        rgba(0, 157, 190, 0.35)
+        115deg,
+        rgba(91, 59, 174, 0.65),
+        rgba(0, 151, 177, 0.48)
     );
-    border: 1px solid rgba(105, 210, 255, 0.5);
-    border-radius: 24px;
-    padding: 35px;
+    border: 1px solid rgba(105, 210, 255, 0.45);
+    border-radius: 25px;
+    padding: 38px 28px;
     text-align: center;
-    margin: 30px 0;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+    margin: 25px 0 35px 0;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.18);
 }
 
 .welcome-card h2 {
     color: #ffffff !important;
-    font-size: 30px;
+    font-size: 32px;
 }
 
 .welcome-card p {
-    color: #f0f5ff !important;
+    color: #f5f7ff !important;
     font-size: 17px;
     line-height: 1.8;
 }
 
-/* Information cards */
-.info-card {
-    background: rgba(255, 255, 255, 0.97);
-    border-radius: 17px;
-    padding: 22px;
-    min-height: 155px;
-    border: 1px solid #b8c8ff;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+/* Feature cards */
+.feature-card {
+    background: linear-gradient(
+        135deg,
+        #e9e4ff,
+        #d3f2f4
+    );
+    border: 1px solid #a6c9e9;
+    border-radius: 20px;
+    padding: 25px;
+    min-height: 190px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    transition: 0.3s ease;
 }
 
-.info-card h3 {
-    color: #352b77 !important;
-    font-size: 20px;
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
 }
 
-.info-card p {
-    color: #202b42 !important;
+.feature-card h3 {
+    color: #172044 !important;
+    font-size: 21px;
+}
+
+.feature-card p {
+    color: #18213d !important;
     font-size: 15px;
+    line-height: 1.7;
 }
 
-/* Section headings */
-h1, h2, h3 {
+/* Input boxes */
+.stTextInput input,
+.stTextArea textarea,
+[data-baseweb="select"] div {
+    color: #111827 !important;
+    background-color: #f5f6ff !important;
+    border-radius: 10px !important;
+    font-size: 16px !important;
+}
+
+.stTextInput label,
+.stTextArea label,
+.stFileUploader label {
     color: #ffffff !important;
 }
 
-/* Alerts */
-[data-testid="stAlert"] {
-    border-radius: 12px;
+/* File uploader */
+[data-testid="stFileUploader"] {
+    background: linear-gradient(135deg, #e9e4ff, #d3f2f4);
+    padding: 15px;
+    border-radius: 15px;
 }
 
-/* Divider */
+[data-testid="stFileUploader"] * {
+    color: #172044 !important;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(
+        100deg,
+        #7958ef,
+        #00b8d4
+    );
+    color: #ffffff !important;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 25px;
+    font-weight: 700;
+    font-size: 16px;
+    transition: 0.3s ease;
+}
+
+.stButton > button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,190,220,0.3);
+    border: 1px solid #a8f1ff;
+}
+
+/* Result boxes */
+.result-card {
+    background: linear-gradient(
+        120deg,
+        #e9e5ff,
+        #d9f5f1
+    );
+    border: 1px solid #9bc8e6;
+    border-radius: 17px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 7px 20px rgba(0,0,0,0.18);
+}
+
+.result-card h3,
+.result-card p,
+.result-card strong,
+.result-card span {
+    color: #111827 !important;
+}
+
+/* Streamlit success, warning and error messages */
+[data-testid="stAlert"] {
+    background-color: #edf2ff !important;
+    border-radius: 13px !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
+    color: #111827 !important;
+}
+
+/* Metric */
+[data-testid="stMetric"] {
+    background: linear-gradient(135deg, #e9e4ff, #d3f2f4);
+    padding: 18px;
+    border-radius: 15px;
+}
+
+[data-testid="stMetric"] label,
+[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #111827 !important;
+}
+
+/* Horizontal line */
 hr {
-    border-color: rgba(160, 190, 255, 0.35);
+    border-color: rgba(190, 205, 255, 0.4);
+}
+
+/* Footer */
+.aura-footer {
+    text-align: center;
+    color: #cbd5f5 !important;
+    padding: 25px 0 5px 0;
+    font-size: 13px;
 }
 
 </style>
@@ -231,95 +297,50 @@ hr {
 
 
 # --------------------------------------------------
-# AURA-AI HEADER
+# LOAD COMPRESSED OR NORMAL PICKLE FILE
 # --------------------------------------------------
 
-st.markdown("""
-<div style="text-align:center;">
-    <div class="aura-title">✦ AURA-AI ✦</div>
-    <div class="aura-subtitle">
-        Your Intelligent World of AI Detection
-    </div>
-    <div class="aura-fullform">
-        AURA = Artificial Understanding, Recognition & Analysis
-    </div>
-</div>
-""", unsafe_allow_html=True)
+def load_pickle_file(filename):
 
+    path = Path(filename)
 
-# --------------------------------------------------
-# MODEL FILE LOADER
-# Supports normal pickle and compressed pickle files
-# --------------------------------------------------
-
-def load_pickle_flexible(file_name):
-
-    file_path = Path(file_name)
-
-    if not file_path.exists():
+    if not path.exists():
         raise FileNotFoundError(
-            f"Required model file not found: {file_name}"
+            f"File not found: {filename}"
         )
 
-    raw_data = file_path.read_bytes()
-
-    possible_data = [raw_data]
-
-    # gzip
+    # First try joblib
     try:
-        if raw_data.startswith(b"\\x1f\\x8b"):
-            possible_data.append(gzip.decompress(raw_data))
+        return joblib.load(filename)
     except Exception:
         pass
 
-    # bz2
+    raw_data = path.read_bytes()
+
+    # Try normal pickle
     try:
-        if raw_data.startswith(b"BZh"):
-            possible_data.append(bz2.decompress(raw_data))
+        return pickle.loads(raw_data)
     except Exception:
         pass
 
-    # xz / lzma
-    try:
-        if raw_data.startswith(b"\\xfd7zXZ"):
-            possible_data.append(lzma.decompress(raw_data))
-    except Exception:
-        pass
+    # Try common compression formats
+    decompress_methods = [
+        gzip.decompress,
+        zlib.decompress,
+        bz2.decompress,
+        lzma.decompress
+    ]
 
-    # zlib
-    try:
-        if raw_data[:1] == b"x":
-            possible_data.append(zlib.decompress(raw_data))
-    except Exception:
-        pass
-
-    # zip archive
-    try:
-        if raw_data.startswith(b"PK"):
-            with zipfile.ZipFile(io.BytesIO(raw_data)) as archive:
-                for name in archive.namelist():
-                    if name.endswith((".pkl", ".pickle", ".joblib")):
-                        possible_data.append(archive.read(name))
-    except Exception:
-        pass
-
-    last_error = None
-
-    for data in possible_data:
+    for method in decompress_methods:
         try:
-            return pickle.loads(data)
-        except Exception as error:
-            last_error = error
-
-        try:
-            return joblib.load(io.BytesIO(data))
-        except Exception as error:
-            last_error = error
+            decompressed = method(raw_data)
+            return pickle.loads(decompressed)
+        except Exception:
+            continue
 
     raise ValueError(
-        f"Could not decode {file_name}. "
-        f"The file may be damaged or compressed in another format. "
-        f"Details: {last_error}"
+        f"Could not decode {filename}. "
+        "Please check its original compression format."
     )
 
 
@@ -330,25 +351,24 @@ def load_pickle_flexible(file_name):
 @st.cache_resource
 def load_models():
 
-    phishing_model = load_pickle_flexible(
+    phishing_model = load_pickle_file(
         "phishing_detection_model_compressed.pkl"
     )
 
-    phishing_columns = load_pickle_flexible(
+    phishing_columns = load_pickle_file(
         "phishing_feature_columns.pkl"
     )
 
-    fake_model = load_pickle_flexible(
+    fake_model = load_pickle_file(
         "fake_news_detection_model.pkl"
     )
 
-    fake_vectorizer = load_pickle_flexible(
+    fake_vectorizer = load_pickle_file(
         "fake_news_tfidf_vectorizer.pkl"
     )
 
     plant_model = tf.keras.models.load_model(
-        "plant_disease_detection_final.keras",
-        compile=False
+        "plant_disease_detection_final.keras"
     )
 
     return (
@@ -361,7 +381,7 @@ def load_models():
 
 
 # --------------------------------------------------
-# URL FEATURE EXTRACTION
+# PHISHING FEATURE EXTRACTION
 # --------------------------------------------------
 
 def extract_url_features(url):
@@ -387,10 +407,14 @@ def extract_url_features(url):
     letters = sum(c.isalpha() for c in url)
     digits = sum(c.isdigit() for c in url)
 
-    obfuscated = re.findall(r"%[0-9a-fA-F]{2}", url)
+    obfuscated = re.findall(
+        r"%[0-9a-fA-F]{2}",
+        url
+    )
 
     special_chars = sum(
-        not c.isalnum() and c not in ":/?#[]@!$&'()*+,;=%._-"
+        not c.isalnum()
+        and c not in ":/?#[]@!$&'()*+,;=%._-"
         for c in url
     )
 
@@ -417,65 +441,27 @@ def extract_url_features(url):
 
 
 # --------------------------------------------------
-# PLANT DISEASE CLASS NAMES
+# HEADER
 # --------------------------------------------------
 
-plant_class_names = [
-    "Apple - Apple Scab",
-    "Apple - Black Rot",
-    "Apple - Cedar Apple Rust",
-    "Apple - Healthy",
-    "Blueberry - Healthy",
-    "Cherry - Healthy",
-    "Cherry - Powdery Mildew",
-    "Corn - Cercospora Leaf Spot / Gray Leaf Spot",
-    "Corn - Common Rust",
-    "Corn - Northern Leaf Blight",
-    "Corn - Healthy",
-    "Grape - Black Rot",
-    "Grape - Esca / Black Measles",
-    "Grape - Leaf Blight",
-    "Grape - Healthy",
-    "Orange - Huanglongbing / Citrus Greening",
-    "Peach - Bacterial Spot",
-    "Peach - Healthy",
-    "Bell Pepper - Bacterial Spot",
-    "Bell Pepper - Healthy",
-    "Potato - Early Blight",
-    "Potato - Late Blight",
-    "Potato - Healthy",
-    "Raspberry - Healthy",
-    "Soybean - Healthy",
-    "Squash - Powdery Mildew",
-    "Strawberry - Leaf Scorch",
-    "Strawberry - Healthy",
-    "Tomato - Bacterial Spot",
-    "Tomato - Early Blight",
-    "Tomato - Late Blight",
-    "Tomato - Leaf Mold",
-    "Tomato - Septoria Leaf Spot",
-    "Tomato - Spider Mites",
-    "Tomato - Target Spot",
-    "Tomato - Yellow Leaf Curl Virus",
-    "Tomato - Mosaic Virus",
-    "Tomato - Healthy"
-]
+st.markdown(
+    '<div class="aura-title">✦ AURA-AI ✦</div>',
+    unsafe_allow_html=True
+)
 
+st.markdown(
+    '<div class="aura-subtitle">'
+    'Your Intelligent World of AI Detection'
+    '</div>',
+    unsafe_allow_html=True
+)
 
-# --------------------------------------------------
-# WELCOME SECTION
-# --------------------------------------------------
-
-st.markdown("""
-<div class="welcome-card">
-    <h2>Welcome to AURA-AI</h2>
-    <p>
-        Discover the power of Artificial Intelligence.
-        Detect suspicious websites, identify fake news,
-        and analyze plant diseases with intelligent AI technology.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="aura-full-form">'
+    'AURA = Artificial Understanding, Recognition & Analysis'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 
 # --------------------------------------------------
@@ -483,13 +469,16 @@ st.markdown("""
 # --------------------------------------------------
 
 st.sidebar.markdown(
-    "<h2 style='text-align:center;'>✨ AURA-AI</h2>",
+    """
+    <h2 style="text-align:center; color:#ffffff;">
+        ✨ AURA-AI
+    </h2>
+    <hr>
+    """,
     unsafe_allow_html=True
 )
 
-st.sidebar.markdown("---")
-
-st.sidebar.markdown("### Choose Your AI Detection System")
+st.sidebar.subheader("Choose Your AI Detection System")
 
 choice = st.sidebar.selectbox(
     "Select a system:",
@@ -501,113 +490,126 @@ choice = st.sidebar.selectbox(
     ]
 )
 
-st.sidebar.markdown("---")
-
-st.sidebar.markdown("""
-<div class="info-card">
-    <h3>About AURA-AI</h3>
-    <p>
+st.sidebar.markdown(
+    """
+    <hr>
+    <div class="sidebar-card">
+        <h3>About AURA-AI</h3>
         A smart AI project that uses Machine Learning
         and Deep Learning to support digital safety,
         information checking, and plant health analysis.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-st.sidebar.markdown("---")
-
-st.sidebar.markdown("""
-<p style="text-align:center; font-size:12px;">
-    Developed as an AI-based academic project<br>
-    © AURA-AI
-</p>
-""", unsafe_allow_html=True)
+        <br><br>
+        <strong>Our Mission:</strong>
+        Making AI technology useful, understandable,
+        and accessible.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
 # --------------------------------------------------
-# LOAD MODELS
-# --------------------------------------------------
-
-try:
-
-    (
-        phishing_model,
-        phishing_columns,
-        fake_model,
-        fake_vectorizer,
-        plant_model
-    ) = load_models()
-
-    models_loaded = True
-
-except Exception as error:
-
-    models_loaded = False
-
-    st.error(f"Model loading error: {error}")
-
-    st.warning(
-        "Please check that all five model files are uploaded "
-        "in the same GitHub folder as app.py."
-    )
-
-
-# --------------------------------------------------
-# HOME PAGE
+# WELCOME PAGE
 # --------------------------------------------------
 
 if choice == "Home":
 
-    st.markdown("## Explore Our AI Systems")
+    st.markdown(
+        """
+        <div class="welcome-card">
+            <h2>Welcome to AURA-AI</h2>
+            <p>
+                Discover the power of Artificial Intelligence.
+                Detect suspicious websites, identify potentially
+                fake news, and analyze plant diseases with
+                intelligent AI technology.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.header("Explore Our AI Systems")
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown("""
-        <div class="info-card">
-            <h3>🌐 Phishing Detection</h3>
-            <p>
-                Analyze website URL features and identify
-                potentially suspicious websites.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="feature-card">
+                <h3>🌐 Phishing Detection</h3>
+                <p>
+                    Analyze website URL features and identify
+                    potentially suspicious websites.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     with col2:
-        st.markdown("""
-        <div class="info-card">
-            <h3>📰 Fake News Detection</h3>
-            <p>
-                Analyze news text using Natural Language
-                Processing and Machine Learning.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="feature-card">
+                <h3>📰 Fake News Detection</h3>
+                <p>
+                    Analyze news text using Natural Language
+                    Processing and Machine Learning.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     with col3:
-        st.markdown("""
-        <div class="info-card">
-            <h3>🌱 Plant Disease Detection</h3>
-            <p>
-                Analyze a plant leaf image and predict
-                its possible disease category.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="feature-card">
+                <h3>🌱 Plant Disease Detection</h3>
+                <p>
+                    Analyze a plant leaf image and predict
+                    its possible disease category.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-    st.markdown("---")
 
-    st.info(
-        "Choose any AI detection system from the sidebar "
-        "to get started."
-    )
+# --------------------------------------------------
+# LOAD MODELS FOR DETECTION PAGES
+# --------------------------------------------------
+
+if choice != "Home":
+
+    try:
+        (
+            phishing_model,
+            phishing_columns,
+            fake_model,
+            fake_vectorizer,
+            plant_model
+        ) = load_models()
+
+        st.success("All three AI models loaded successfully!")
+
+    except Exception as e:
+
+        st.error(f"Model loading error: {e}")
+
+        st.info(
+            "Please check that all five model files "
+            "are uploaded in the same GitHub folder as app.py."
+        )
+
+        st.stop()
 
 
 # --------------------------------------------------
 # PHISHING WEBSITE DETECTION
 # --------------------------------------------------
 
-elif choice == "Phishing Website Detection":
+if choice == "Phishing Website Detection":
 
     st.header("🌐 Phishing Website Detection")
 
@@ -615,57 +617,59 @@ elif choice == "Phishing Website Detection":
         "Enter a website URL to analyze its extracted features."
     )
 
-    if models_loaded:
+    url = st.text_input(
+        "Enter Website URL",
+        placeholder="https://example.com"
+    )
 
-        url = st.text_input(
-            "Enter Website URL",
-            placeholder="Example: https://example.com"
-        )
+    if st.button("🔍 Analyze Website"):
 
-        if st.button("🔍 Check Website"):
+        if url.strip():
 
-            if url.strip():
+            try:
+                features = extract_url_features(url)
 
-                try:
+                input_data = pd.DataFrame([features])
 
-                    features = extract_url_features(url)
+                input_data = input_data.reindex(
+                    columns=phishing_columns,
+                    fill_value=0
+                )
 
-                    input_data = pd.DataFrame([features])
+                prediction = phishing_model.predict(
+                    input_data
+                )[0]
 
-                    input_data = input_data.reindex(
-                        columns=list(phishing_columns),
-                        fill_value=0
+                st.markdown(
+                    '<div class="result-card">',
+                    unsafe_allow_html=True
+                )
+
+                if str(prediction).lower() in ["1", "phishing"]:
+                    st.error(
+                        "⚠️ Warning: This website is classified as Phishing!"
+                    )
+                else:
+                    st.success(
+                        "✅ This website is classified as Legitimate."
                     )
 
-                    prediction = phishing_model.predict(input_data)[0]
+                st.markdown(
+                    '</div>',
+                    unsafe_allow_html=True
+                )
 
-                    if str(prediction).lower() in [
-                        "1", "phishing", "bad", "malicious"
-                    ]:
+                st.caption(
+                    "AI predictions can be incorrect. "
+                    "Do not enter passwords or sensitive information "
+                    "on suspicious websites."
+                )
 
-                        st.error(
-                            "⚠️ Warning: This website is classified "
-                            "as Phishing!"
-                        )
+            except Exception as e:
+                st.error(f"Prediction error: {e}")
 
-                    else:
-
-                        st.success(
-                            "✅ This website is classified as Legitimate."
-                        )
-
-                    st.caption(
-                        "This is an AI model prediction, not a guarantee "
-                        "that a website is safe."
-                    )
-
-                except Exception as error:
-
-                    st.error(f"Prediction error: {error}")
-
-            else:
-
-                st.warning("Please enter a website URL.")
+        else:
+            st.warning("Please enter a website URL.")
 
 
 # --------------------------------------------------
@@ -680,52 +684,50 @@ elif choice == "Fake News Detection":
         "Paste a news article or news paragraph below."
     )
 
-    if models_loaded:
+    news = st.text_area(
+        "Enter News Text",
+        placeholder="Paste your news article here...",
+        height=220
+    )
 
-        news = st.text_area(
-            "Enter News Text",
-            placeholder="Paste your news text here...",
-            height=200
-        )
+    if st.button("🔍 Analyze News"):
 
-        if st.button("🔍 Analyze News"):
+        if news.strip():
 
-            if news.strip():
+            try:
+                transformed = fake_vectorizer.transform(
+                    [news]
+                )
 
-                try:
+                prediction = fake_model.predict(
+                    transformed
+                )[0]
 
-                    transformed = fake_vectorizer.transform([news])
+                st.markdown(
+                    '<div class="result-card">',
+                    unsafe_allow_html=True
+                )
 
-                    prediction = fake_model.predict(transformed)[0]
+                if str(prediction).lower() in ["0", "fake"]:
+                    st.error("⚠️ Prediction: Fake News")
+                else:
+                    st.success("✅ Prediction: Real News")
 
-                    predicted_text = str(prediction).strip().lower()
+                st.markdown(
+                    '</div>',
+                    unsafe_allow_html=True
+                )
 
-                    if predicted_text in ["0", "fake", "false"]:
+                st.caption(
+                    "AI predictions can be incorrect. "
+                    "Verify important news with reliable sources."
+                )
 
-                        st.error("⚠️ Prediction: Fake News")
+            except Exception as e:
+                st.error(f"Prediction error: {e}")
 
-                    elif predicted_text in ["1", "real", "true"]:
-
-                        st.success("✅ Prediction: Real News")
-
-                    else:
-
-                        st.info(
-                            f"Model prediction: {prediction}"
-                        )
-
-                    st.caption(
-                        "AI predictions can be incorrect. "
-                        "Verify important news with reliable sources."
-                    )
-
-                except Exception as error:
-
-                    st.error(f"Prediction error: {error}")
-
-            else:
-
-                st.warning("Please enter some news text.")
+        else:
+            st.warning("Please enter some news text.")
 
 
 # --------------------------------------------------
@@ -737,100 +739,96 @@ elif choice == "Plant Disease Detection":
     st.header("🌱 Plant Disease Detection")
 
     st.write(
-        "Upload a clear image of a plant leaf for AI analysis."
+        "Upload a clear image of a plant leaf to analyze it."
     )
 
-    if models_loaded:
+    uploaded_image = st.file_uploader(
+        "Upload Plant Leaf Image",
+        type=["jpg", "jpeg", "png"]
+    )
 
-        uploaded_image = st.file_uploader(
-            "Upload Plant Leaf Image",
-            type=["jpg", "jpeg", "png"]
-        )
+    if uploaded_image is not None:
 
-        if uploaded_image is not None:
+        try:
+            image = Image.open(
+                uploaded_image
+            ).convert("RGB")
 
-            try:
+            st.image(
+                image,
+                caption="Uploaded Plant Leaf",
+                use_container_width=True
+            )
 
-                image = Image.open(uploaded_image).convert("RGB")
+            if st.button("🌿 Detect Plant Disease"):
 
-                st.image(
-                    image,
-                    caption="Uploaded Plant Leaf",
-                    use_container_width=True
+                resized = image.resize((224, 224))
+
+                image_array = np.array(
+                    resized,
+                    dtype=np.float32
                 )
 
-                if st.button("🌿 Detect Plant Disease"):
+                image_array = np.expand_dims(
+                    image_array,
+                    axis=0
+                )
 
-                    resized = image.resize((224, 224))
+                predictions = plant_model.predict(
+                    image_array,
+                    verbose=0
+                )
 
-                    image_array = np.array(
-                        resized,
-                        dtype=np.float32
-                    )
+                predicted_class = int(
+                    np.argmax(predictions[0])
+                )
 
-                    image_array = np.expand_dims(
-                        image_array,
-                        axis=0
-                    )
+                confidence = float(
+                    np.max(predictions[0]) * 100
+                )
 
-                    predictions = plant_model.predict(
-                        image_array,
-                        verbose=0
-                    )
+                st.markdown(
+                    '<div class="result-card">',
+                    unsafe_allow_html=True
+                )
 
-                    predicted_class = int(
-                        np.argmax(predictions[0])
-                    )
+                st.subheader("🌱 Detection Result")
 
-                    confidence = float(
-                        np.max(predictions[0]) * 100
-                    )
+                st.write(
+                    f"Predicted Class Number: {predicted_class}"
+                )
 
-                    if predicted_class < len(plant_class_names):
+                st.metric(
+                    "Model Confidence",
+                    f"{confidence:.2f}%"
+                )
 
-                        predicted_name = plant_class_names[
-                            predicted_class
-                        ]
+                st.markdown(
+                    '</div>',
+                    unsafe_allow_html=True
+                )
 
-                    else:
+                st.info(
+                    "This is an AI prediction, not a professional "
+                    "plant diagnosis."
+                )
 
-                        predicted_name = (
-                            f"Class {predicted_class}"
-                        )
-
-                    st.success(
-                        f"🌱 Predicted Result: {predicted_name}"
-                    )
-
-                    st.metric(
-                        "Model Confidence",
-                        f"{confidence:.2f}%"
-                    )
-
-                    st.caption(
-                        "This is an AI prediction, not a professional "
-                        "plant diagnosis."
-                    )
-
-            except Exception as error:
-
-                st.error(f"Image prediction error: {error}")
+        except Exception as e:
+            st.error(f"Image prediction error: {e}")
 
 
 # --------------------------------------------------
 # FOOTER
 # --------------------------------------------------
 
-st.markdown("---")
-
-st.markdown("""
-<div style="text-align:center; padding:15px;">
-    <p style="color:#d6ddff;">
+st.markdown(
+    """
+    <div class="aura-footer">
         ✨ AURA-AI | Artificial Understanding,
         Recognition & Analysis
-    </p>
-    <p style="color:#aebce0; font-size:13px;">
-        Intelligent Detection • Smart Technology • AI Innovation
-    </p>
-</div>
-""", unsafe_allow_html=True)
+        <br>
+        Powered by Machine Learning and Deep Learning
+    </div>
+    """,
+    unsafe_allow_html=True
+)
