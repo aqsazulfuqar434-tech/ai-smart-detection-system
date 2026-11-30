@@ -90,6 +90,37 @@ section[data-testid="stSidebar"] * {color:#f7f8ff}
 [data-testid="stMetric"] label,[data-testid="stMetricValue"]{color:#111827!important}
 hr{border-color:rgba(190,205,255,.35)!important}
 .footer{text-align:center;color:#cbd5f5!important;padding:28px 0 5px;font-size:13px}
+
+/* Readable sidebar system selector: keep its label white, selected value dark. */
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"],
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] input {
+ color:#111827!important;
+}
+
+/* Readable plant image uploader and uploaded filename. */
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] * {
+ color:#111827!important;
+}
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] button {
+ color:#ffffff!important;
+}
+
+/* High-contrast model confidence panel. */
+.confidence-card {
+ background:linear-gradient(120deg,#e9e5ff 0%,#d7f2f0 100%);
+ border:1px solid #9bc8e6;border-radius:16px;padding:17px 21px;
+ margin:14px 0 8px;box-shadow:0 6px 16px rgba(0,0,0,.14);
+}
+.confidence-card .confidence-label {
+ color:#24324a!important;font-size:15px;font-weight:750;margin-bottom:5px;
+}
+.confidence-card .confidence-value {
+ color:#111827!important;font-size:32px;font-weight:850;line-height:1.2;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -134,6 +165,16 @@ def show_result(title, status, explanation, actions, note=None):
       <p>{html.escape(explanation)}</p>
       <h4>What you can do</h4><ul>{items}</ul>{note_html}
     </div>""", unsafe_allow_html=True)
+
+def show_confidence(confidence):
+    """Display model confidence with strong contrast on the AURA-AI theme."""
+    st.markdown(f'''
+    <div class="confidence-card">
+      <div class="confidence-label">Model confidence</div>
+      <div class="confidence-value">{float(confidence):.2f}%</div>
+    </div>
+    ''', unsafe_allow_html=True)
+
 
 def get_confidence(model, data, prediction):
     if hasattr(model, "predict_proba"):
@@ -312,7 +353,7 @@ if choice == "Phishing Website Detection":
                          "Do not share passwords or payment details through unexpected links.",
                          "Confirm important links through the organisation's official website."],
                         "URL indicators: " + " ".join(signs))
-                if confidence is not None: st.metric("Model confidence",f"{confidence:.2f}%")
+                if confidence is not None: show_confidence(confidence)
                 st.caption("This model examines a limited set of URL features. It does not visit the site or inspect its page content. Predictions can be wrong.")
             except Exception as e:
                 st.error(f"Prediction error: {e}")
@@ -348,7 +389,7 @@ elif choice == "Fake News Detection":
                          "Check whether the article has been updated or corrected.",
                          "Treat unsupported claims cautiously."],
                         "Why this result? The model compares the text's language patterns with its training examples. It does not perform live fact-checking.")
-                if confidence is not None: st.metric("Model confidence",f"{confidence:.2f}%")
+                if confidence is not None: show_confidence(confidence)
                 st.warning("Important: This is a text-classification prediction, not a fact-check. A true story can be misclassified, and a false story can sound credible.")
             except Exception as e:
                 st.error(f"Prediction error: {e}")
@@ -377,7 +418,7 @@ elif choice == "Plant Disease Detection":
                     show_result("🌱 Plant Detection Result",f"Predicted class: {name}",
                                 explanation,actions,
                                 f"Class index: {idx} | Model confidence: {confidence:.2f}%")
-                    st.metric("Model confidence",f"{confidence:.2f}%")
+                    show_confidence(confidence)
                     if confidence < 60:
                         st.warning("Confidence is relatively low. Try a clearer photo in natural light and confirm the result with a plant specialist.")
                 st.caption("Plant-care suggestions are general guidance, not a confirmed diagnosis. The label order must match the training notebook's class_names order.")
